@@ -374,3 +374,70 @@ exports.testTypechangeStatus = asyncTest(async function(test) {
     ignoredEntries: []
   })
 })
+
+exports.testSha256Status = asyncTest(async function(test) {
+  var str = nlToNul(dedent`
+    # branch.oid 6c25caebf6bdf5d8d6c7acbac38731becf6d5ccbbd4f2ada3d2110d9c08950d4
+    # branch.head main
+    1 A. N... 000000 100644 100644 0000000000000000000000000000000000000000000000000000000000000000 6f50df3bf79739478ad5b470bec10f5066744f99154536be2daed7661329b1f7 added.txt
+    1 MM N... 100644 100644 100644 a4ed1f355afb02d88cd291d0e4463910c5061ece48a49aa2b1539b9af973b286 a6b74238e52ca07a0ce235197f8b444a58b98ad8a0e07a20a896e15345546da8 modified.txt
+    2 R. N... 100644 100644 100644 22b1b9deb7cc43f4ad0fb7c8be75105c33d613f6f42ea97e6cf559796c0f2339 22b1b9deb7cc43f4ad0fb7c8be75105c33d613f6f42ea97e6cf559796c0f2339 R100 renamed.txt\0to-rename.txt
+    u UU N... 100644 100644 100644 100644 abed979e3cd3667c5a295c2641f8319f950860c65cc168eebd1571c51bb4f6fc 0385d45e9865cb3abdab42363115086d085a48a0225f59b8c17875977ee4dd95 6ab367892225ce66ca1a8e39b7754e8d6abdeffa1d43b5a190f8a645ff4cf152 conflict.txt
+  `)
+
+  const output = await status.parse(str)
+  assert.deepEqual(output, {
+    branch: {
+      oid: '6c25caebf6bdf5d8d6c7acbac38731becf6d5ccbbd4f2ada3d2110d9c08950d4',
+      head: 'main',
+      aheadBehind: { ahead: null, behind: null }
+    },
+    changedEntries: [
+      {
+        filePath: 'added.txt',
+        stagedStatus: 'A',
+        unstagedStatus: null,
+        submodule: { isSubmodule: false },
+        fileModes: { head: '000000', index: '100644', worktree: '100644' },
+        headSha: '0000000000000000000000000000000000000000000000000000000000000000',
+        indexSha: '6f50df3bf79739478ad5b470bec10f5066744f99154536be2daed7661329b1f7'
+      },
+      {
+        filePath: 'modified.txt',
+        stagedStatus: 'M',
+        unstagedStatus: 'M',
+        submodule: { isSubmodule: false },
+        fileModes: { head: '100644', index: '100644', worktree: '100644' },
+        headSha: 'a4ed1f355afb02d88cd291d0e4463910c5061ece48a49aa2b1539b9af973b286',
+        indexSha: 'a6b74238e52ca07a0ce235197f8b444a58b98ad8a0e07a20a896e15345546da8'
+      }
+    ],
+    untrackedEntries: [],
+    renamedEntries: [
+      {
+        filePath: 'renamed.txt',
+        origFilePath: 'to-rename.txt',
+        stagedStatus: 'R',
+        unstagedStatus: null,
+        submodule: { isSubmodule: false },
+        fileModes: { head: '100644', index: '100644', worktree: '100644' },
+        headSha: '22b1b9deb7cc43f4ad0fb7c8be75105c33d613f6f42ea97e6cf559796c0f2339',
+        indexSha: '22b1b9deb7cc43f4ad0fb7c8be75105c33d613f6f42ea97e6cf559796c0f2339',
+        similarity: { type: 'R', score: 100 }
+      }
+    ],
+    unmergedEntries: [
+      {
+        filePath: 'conflict.txt',
+        stagedStatus: 'U',
+        unstagedStatus: 'U',
+        submodule: { isSubmodule: false },
+        fileModes: { stage1: '100644', stage2: '100644', stage3: '100644', worktree: '100644' },
+        stage1Sha: 'abed979e3cd3667c5a295c2641f8319f950860c65cc168eebd1571c51bb4f6fc',
+        stage2Sha: '0385d45e9865cb3abdab42363115086d085a48a0225f59b8c17875977ee4dd95',
+        stage3Sha: '6ab367892225ce66ca1a8e39b7754e8d6abdeffa1d43b5a190f8a645ff4cf152'
+      }
+    ],
+    ignoredEntries: []
+  })
+})
