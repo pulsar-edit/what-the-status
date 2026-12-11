@@ -1,14 +1,11 @@
-var Readable = require('stream').Readable
-var split = require('split')
-
 var BRANCH_HEADER_REGEX  = /^branch\.(oid|head|upstream|ab) (.*)$/
 var AHEAD_BEHIND_REGEX   = /^\+(\d+) -(\d+)$/
-var CHANGED_REGEX        = /^([.MADRCUT]{2}) ([NS][.C][.M][.U]) (\d+) (\d+) (\d+) ([0-9a-f]{40}) ([0-9a-f]{40}) (.*)$/
-var RENAMED_COPIED_REGEX = /^([.MADRCUT]{2}) ([NS][.C][.M][.U]) (\d+) (\d+) (\d+) ([0-9a-f]{40}) ([0-9a-f]{40}) ([RC]\d+) (.*)$/
-var UNMERGED_REGEX       = /^([.MADRCUT]{2}) ([NS][.C][.M][.U]) (\d+) (\d+) (\d+) (\d+) ([0-9a-f]{40}) ([0-9a-f]{40}) ([0-9a-f]{40}) (.*)$/
+var CHANGED_REGEX        = /^([.MADRCUT]{2}) ([NS][.C][.M][.U]) (\d+) (\d+) (\d+) ([0-9a-f]{40}(?:[0-9a-f]{24})?) ([0-9a-f]{40}(?:[0-9a-f]{24})?) (.*)$/
+var RENAMED_COPIED_REGEX = /^([.MADRCUT]{2}) ([NS][.C][.M][.U]) (\d+) (\d+) (\d+) ([0-9a-f]{40}(?:[0-9a-f]{24})?) ([0-9a-f]{40}(?:[0-9a-f]{24})?) ([RC]\d+) (.*)$/
+var UNMERGED_REGEX       = /^([.MADRCUT]{2}) ([NS][.C][.M][.U]) (\d+) (\d+) (\d+) (\d+) ([0-9a-f]{40}(?:[0-9a-f]{24})?) ([0-9a-f]{40}(?:[0-9a-f]{24})?) ([0-9a-f]{40}(?:[0-9a-f]{24})?) (.*)$/
 
 function parse(str, limit) {
-  return new Promise(function (resolve, reject) {
+  return new Promise(function (resolve) {
     var count = 0
     var result = {
       branch: {
@@ -24,30 +21,15 @@ function parse(str, limit) {
       inProgressRenameOrCopy: null,
     }
 
-    var s = new Readable
-    s.push(str)
-    s.push(null)
-
-    var resolved = false
-    s.pipe(split('\000'))
-      .on('data', function (line) {
-        if (resolved || (limit && count > limit)) return
-        try {
-          var addedNewEntry = parseLine(line, result, context)
-          if (addedNewEntry) count++
-        } catch (err) {
-          resolved || reject(err)
-          resolved = true
-        }
-      })
-      .on('error', function (err) {
-        resolved || reject(err)
-        resolved = true
-      })
-      .on('end', function() {
-        resolved || resolve(result)
-        resolved = true
-      })
+    // Entries are NUL-separated (`git status -z`). A throw from parseLine
+    // rejects the promise, since we're inside the executor.
+    var lines = String(str).split('\0')
+    for (var i = 0; i < lines.length; i++) {
+      if (limit && count > limit) break
+      var addedNewEntry = parseLine(lines[i], result, context)
+      if (addedNewEntry) count++
+    }
+    resolve(result)
   })
 }
 
