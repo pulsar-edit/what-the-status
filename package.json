@@ -16,8 +16,5 @@
   "devDependencies": {
     "dedent-js": "^1.0.1",
     "nodeunit": "^0.10.2"
-  },
-  "dependencies": {
-    "split": "^1.0.0"
   }
 }
