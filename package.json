@@ -1,6 +1,6 @@
 {
   "name": "@pulsar-edit/what-the-status",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Library for parsing git porcelain v2 status",
   "main": "index.js",
   "scripts": {
