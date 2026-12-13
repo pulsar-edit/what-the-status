@@ -1,12 +1,12 @@
 {
-  "name": "what-the-status",
+  "name": "@pulsar-edit/what-the-status",
   "version": "1.0.3",
   "description": "Library for parsing git porcelain v2 status",
   "main": "index.js",
   "scripts": {
     "test": "nodeunit test/*.test.js"
   },
-  "repository": "git://github.com/kuychaco/what-the-status.git",
+  "repository": "git+https://github.com/pulsar-edit/what-the-status.git",
   "keywords": [
     "status",
     "parser"
