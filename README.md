@@ -2,6 +2,8 @@
 
 Parse output of `git status --porcelain=v2 --branch -z` with JavaScript
 
+Object IDs may be SHA-1 (40 hex characters) or SHA-256 (64 hex characters), so repositories created with `git init --object-format=sha256` are supported.
+
 ## Installation
 
 what-the-status is available via npm

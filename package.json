@@ -1,7 +1,7 @@
 {
   "name": "what-the-status",
   "version": "1.0.3",
-  "description": "procelain v2 status parsing library",
+  "description": "Library for parsing git porcelain v2 status",
   "main": "index.js",
   "scripts": {
     "test": "nodeunit test/*.test.js"
@@ -16,8 +16,5 @@
   "devDependencies": {
     "dedent-js": "^1.0.1",
     "nodeunit": "^0.10.2"
-  },
-  "dependencies": {
-    "split": "^1.0.0"
   }
 }
